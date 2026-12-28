@@ -1,0 +1,87 @@
+# How to study so it stays
+id: how-memory-works
+about: What research says about remembering. Useful before any exam.
+language: en-US
+
+? You have read a chapter once. What helps you remember it best a week later? {#retrieval}
+- Read it again slowly
+- Highlight the main ideas
++ Close the book and recall it from memory
+- Copy the summary by hand
+! Pulling an answer out of memory strengthens it. This is called retrieval practice, or the testing effect.
+
+? You have four hours for one topic. How should you spread them? {#spacing}
+- Four hours on one evening
++ One hour on each of four days
+- Four hours on the morning of the exam
+- It makes no difference
+! Spaced repetition beats cramming for the same total time.
+
+? What is interleaving? {#interleaving}
++ Mixing different kinds of problems in one session
+- Studying with music
+- Taking a break every 25 minutes
+- Reading two books at the same time
+! Mixed problems teach you to recognise which method fits, not only how to apply it.
+
+? Why does rereading feel more useful than it is? {#fluency}
+- It takes more time
++ The text becomes familiar, and familiarity feels like knowledge
+- It uses both eyes and ears
+- It is always done late at night
+! Recognising a text is easier than recalling it. The exam asks you to recall.
+
+? Who described the forgetting curve in 1885? {#curve}
+- Ivan Pavlov
+- William James
+- Jean Piaget
++ Hermann Ebbinghaus
+! Ebbinghaus tested himself on lists of meaningless syllables and measured how fast he forgot them.
+
+? What does sleep do after studying? {#sleep}
++ It helps new memories become stable
+- It erases what was learned last
+- Nothing, only practice counts
+- It helps only with movements, not facts
+! Sleep supports the consolidation of both facts and skills.
+
+? How many separate items can working memory hold at once? {#working-memory}
++ About 4
+-? About 7 | George Miller's famous "seven, plus or minus two" from 1956 is still in many textbooks. Check which number your course uses.
+- About 20
+- There is no limit
+! Later work, such as Cowan's review in 2001, points to about 4 chunks when rehearsal is not possible.
+
+? You test yourself and get an answer wrong. What should you do? {#feedback}
+- Skip the topic
++ Look up the correct answer, then test yourself again later
+- Repeat the wrong answer aloud
+- Stop testing: mistakes are harmful
+! Mistakes are useful when the correct answer follows and the question comes back.
+
+?? What is the testing effect, and how can a student use it? {#testing-effect}
+* Recalling strengthens memory more than rereading | recall, retriev, from memory
+* A test is a way to learn, not only to measure | way to learn, learning tool, not only measure, not just measure
+* An example: flash cards, practice questions, explaining aloud | flash card, flashcard, practice question, explain, quiz
+* Check the answer afterwards | feedback, check, correct answer
+= The testing effect means that recalling something from memory strengthens it more than reading it again. So a test is not only a way to measure knowledge, it is also a way to learn. A student can use flash cards, answer practice questions or explain a topic aloud with the book closed. It is important to check the correct answer afterwards, so that mistakes are not repeated.
+
+?? Why is cramming the night before an exam a weak strategy? {#cramming}
+* What was crammed is forgotten quickly | forget, forgotten, fade
+* Spaced study gives more for the same time | spac, several days, spread
+* Lost sleep hurts memory and attention | sleep, tired
+= Cramming can help for a few hours, but most of it is forgotten quickly. The same time spread over several days gives a stronger memory, because each session brings back something that has started to fade. Cramming also costs sleep, and sleep is when new memories become stable. A tired student also pays less attention during the exam.
+
+?? What is the illusion of competence? Give an example. {#illusion}
+* Feeling that you know something when you do not | feel, think you know, believe
+* It comes from familiarity | familiar, recogni
+* An example from studying | reread, highlight, for example, solution
+* Testing yourself shows the truth | test, close the book, recall
+= The illusion of competence is the feeling that you know something when you really do not. It comes from familiarity: the text is easy to recognise, so it seems learned. For example, a student rereads a worked solution, finds it clear, and then cannot solve a similar problem alone. The cure is to close the book and test yourself.
+
+?? You have one week before an exam. Describe a sensible plan. {#plan}
+* Start with a test to find the gaps | gap, weak, start with a test, mock
+* Study a little every day | every day, each day, daily
+* Return to mistakes | mistake, wrong, return, repeat
+* Rehearse in exam conditions | condition, timer, time limit, rehears
+= I would start with a mock test to find my gaps. Then I would study a little every day, mixing topics, and spend most of the time on the weak ones. Each day I would first repeat yesterday's mistakes. Two days before the exam I would rehearse in exam conditions, with a timer and no notes. On the last evening I would only look through the hard questions and go to bed on time.

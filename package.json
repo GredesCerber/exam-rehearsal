@@ -1,0 +1,41 @@
+{
+  "name": "exam-rehearsal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rehearse exams in the browser and make your own tests, by hand or with an AI agent",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test \"test/*.test.js\"",
+    "test:e2e": "node --test e2e/app.test.js",
+    "validate": "node bin/exam-rehearsal.mjs check decks/how-memory-works.txt decks/web-basics.txt"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/sdk.d.ts",
+      "default": "./src/sdk.js"
+    }
+  },
+  "bin": {
+    "exam-rehearsal": "bin/exam-rehearsal.mjs"
+  },
+  "files": [
+    "api",
+    "bin",
+    "decks",
+    "docs/deck-format.md",
+    "index.html",
+    "scripts/serve.mjs",
+    "skills",
+    "src",
+    "styles.css",
+    "sw.js"
+  ]
+}

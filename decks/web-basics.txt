@@ -1,0 +1,111 @@
+# How the web works
+id: web-basics
+about: From an address in the browser to a page on the screen.
+language: en-US
+
+? What does DNS do? {#dns}
+- Encrypts the connection
++ Finds the IP address for a domain name
+- Stores web pages
+- Checks passwords
+! Computers connect by IP address, people remember names. DNS translates one into the other.
+
+? What does HTTPS add to HTTP? {#https}
+- Faster images
+- A copy of the page for offline use
++ Encryption and proof of which server you are talking to
+- Protection from every kind of malware
+! HTTPS is HTTP over TLS. It protects data on the way; it does not make the site itself honest.
+
+? What does the HTTP status 404 mean? {#status-404}
+- The server has crashed
++ The page was not found
+- You need to sign in
+- The page has moved
+! Codes that start with 4 are about the request, codes that start with 5 are about the server.
+
+? A server is overloaded and cannot answer right now. Which status fits? {#status-503}
+- 200
+- 301
+- 403
++ 503
+! 503 Service Unavailable usually means "try again later".
+
+? What is HTML for? {#html}
++ Describing the structure and content of a page
+- Drawing animations
+- Storing data on the server
+- Sending e-mail
+
+? Which language sets colours, fonts and layout? {#css}
+- SQL
+- HTML
++ CSS
+- HTTP
+
+? What is a cookie? {#cookie}
+- A program that a site installs
++ A small piece of text the browser keeps and sends back to the site
+- A virus
+- A saved picture of the page
+! A cookie is data, not a program. Sites use it to remember that you are signed in, for example.
+
+? Which HTTP method should only read data and change nothing? {#get-post}
+- POST
+- DELETE
+- PUT
++ GET
+! GET is defined as safe: repeating it must not change anything on the server.
+
+? How many layers does the TCP/IP model have? {#osi-tcp}
++ 4
+-? 5 | Many textbooks split the lowest layer into physical and link, which gives five. Use the number from your course.
+-! 7 | Seven layers belong to the OSI model, a different one.
+- 3
+! RFC 1122 describes four: link, internet, transport and application.
+
+? What does TCP do that UDP does not? {#tcp-udp}
+- Sends data over Wi-Fi
++ Makes sure the data arrives, and in order
+- Encrypts the data
+- Finds the server's address
+! TCP confirms and resends lost data. UDP skips that and is used where speed matters more, such as calls.
+
+? Why does a page usually open faster the second time? {#cache}
++ The browser keeps some of its files in a cache
+- The server remembers your speed
+- The internet is faster in the evening
+- The page becomes smaller
+
+? A site shows a user's comment without escaping it. What can go wrong? {#xss}
+- The comment will be too long
+- The page will load without styles
++ Someone can post a script that runs for other visitors
+- The database will be deleted by itself
+! This is cross-site scripting (XSS). Text from users must be shown as text, never as code.
+
+? Where does JavaScript in a web page run? {#client-side}
++ In the visitor's browser
+- In the DNS server
+- In the router
+- Only on the company's server
+! That is why secrets, such as API keys, must never be in it: every visitor can read them.
+
+? In https://example.com/docs?page=2 what is "page=2"? {#url}
+- The domain
+- The path
++ The query
+- The protocol
+
+?? What happens after you type an address and press Enter? {#enter}
+* DNS finds the IP address | dns, ip address
+* The browser connects to the server | connect, tcp, tls
+* It sends an HTTP request and gets a response | request, response, http
+* The browser builds and draws the page | render, draw, builds the page, displays
+= First the browser asks DNS for the IP address of the site. Then it opens a connection to that server, and for HTTPS they agree on encryption keys. The browser sends an HTTP request, and the server sends a response with HTML. While reading the HTML, the browser requests styles, scripts and pictures. Finally it draws the page on the screen.
+
+?? Why does every site need HTTPS, even one without passwords? {#https-why}
+* Nobody on the way can read the traffic | read, encrypt, private, privacy
+* Nobody on the way can change the page | change, modif, inject
+* The certificate shows it is the right server | certificate, right server, identity
+= HTTPS encrypts the traffic, so nobody on the same network can read the contents of the pages. It also protects the page from being changed on the way, for example by injected advertising. And the certificate shows that the browser is talking to the right server. All of this matters for a simple blog too, not only for sites with passwords.

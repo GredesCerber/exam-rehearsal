@@ -1,0 +1,59 @@
+import { choose, h, plural } from '../lib/dom.js';
+import { range, shuffle } from '../lib/pick.js';
+import { keyOf, recordAnswer, recordBest } from '../lib/progress.js';
+import { loadDraft, saveDraft, saveProgress, state } from '../lib/storage.js';
+import { answered, disputedTag, explanation } from './question.js';
+
+/** The whole exam on one page: no hints, answers can be changed, the result comes at the end. Survives a reload. */
+export function mock(page, deck) {
+  const byId = new Map(deck.quiz.map(q => [q.id, q]));
+  const draft = loadDraft('mock', deck.id);
+  // An own deck may have been replaced meanwhile: keep only the questions that still fit.
+  const valid = draft?.list.filter(([id, order]) => byId.get(id)?.options.length === order.length) ?? [];
+  if (valid.length) return exam({ list: valid, answers: draft.answers });
+
+  const sizes = [10, 20, 40].filter(n => n < deck.quiz.length).concat(deck.quiz.length);
+  page.show(h('h1', 'Mock exam'), h('p', 'All questions are on one page. There are no hints, you can change an answer, and the result comes at the end. You can close the tab and continue later.'),
+    h('div.stack', sizes.map(n => h('button', { onclick: () => begin(n) }, n === deck.quiz.length ? `All ${plural(n, 'question')}` : `${n} random questions`))));
+
+  function begin(n) {
+    const fresh = { list: shuffle(deck.quiz).slice(0, n).map(q => [q.id, shuffle(range(q.options.length))]), answers: {} };
+    saveDraft('mock', deck.id, fresh);
+    exam(fresh);
+  }
+
+  function exam({ list, answers }) {
+    const total = list.length, count = () => list.filter(([id]) => Object.hasOwn(answers, id)).length;
+    const counter = h('b.grow', { role: 'status' });
+    const update = () => { counter.textContent = `Answered ${count()} of ${total}`; };
+    const questions = list.map(([id, order], i) => {
+      const q = byId.get(id);
+      return h('fieldset.card', h('legend', `Question ${i + 1}`), h('p.question', q.question),
+        order.map(k => h('label.choice', h('input', { type: 'radio', name: id, checked: answers[id] === k, onchange: () => { answers[id] = k; saveDraft('mock', deck.id, { list, answers }); update(); } }), h('span', q.options[k]))));
+    });
+    async function end() {
+      const missing = total - count();
+      const decision = missing
+        ? await choose(`${plural(missing, 'question')} left`, 'Questions without an answer count as wrong.', [['Show me the first one', 'show'], ['Finish anyway', 'finish']])
+        : await choose('Finish the exam?', 'You will not be able to change the answers.', [['Finish', 'finish'], ['Go back', null]]);
+      if (decision === 'finish') finish({ list, answers });
+      if (decision === 'show') { const first = questions[list.findIndex(([id]) => !Object.hasOwn(answers, id))]; first.scrollIntoView({ block: 'center' }); first.querySelector('input').focus({ preventScroll: true }); }
+    }
+    update();
+    page.show(h('h1', 'Mock exam'), questions, h('div.dock', counter, h('button.primary', { onclick: end }, 'Finish')));
+  }
+
+  function finish({ list, answers }) {
+    saveDraft('mock', deck.id, null);
+    const rows = list.map(([id, order], i) => ({ q: byId.get(id), order, picked: answers[id], number: i + 1 }));
+    // A skipped question lowers the score but says nothing about what the student knows, so progress is not touched.
+    for (const r of rows) if (r.picked !== undefined) recordAnswer(state, keyOf(deck, 'quiz', r.q.id), r.picked === r.q.answer);
+    const wrong = rows.filter(r => r.picked !== r.q.answer), right = rows.length - wrong.length, percent = Math.round(right / rows.length * 100);
+    if (rows.length === deck.quiz.length) recordBest(state, `${deck.id}/all`, percent);
+    saveProgress();
+    page.show(h('h1', `${right} of ${rows.length} correct, ${percent}%`),
+      h('p', wrong.length ? 'Below are the questions to work on. They are also waiting under "My mistakes", except the skipped ones.' : 'Every answer is correct.'),
+      h('div.row', h('button.primary', { onclick: () => page.go(`#/${deck.id}/mock`) }, 'Another exam'), h('a.button', { href: `#/${deck.id}` }, 'Back to the deck')),
+      wrong.map(r => h('article.card', h('p.muted', `Question ${r.number}${r.picked === undefined ? ', skipped' : ''}`), h('h2.question', r.q.question, ' ', disputedTag(r.q)), answered(r.q, r.picked, r.order), explanation(r.q))));
+  }
+}
