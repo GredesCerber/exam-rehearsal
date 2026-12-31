@@ -1,4 +1,3 @@
-import { h } from './lib/dom.js';
 import { loadOwnDecks, refreshProgress } from './lib/storage.js';
 import { parseDeck } from './lib/text.js';
 import { cards } from './views/cards.js';
@@ -12,7 +11,7 @@ import { ticket } from './views/ticket.js';
 
 const app = document.getElementById('app');
 const VIEWS = { quiz: [quiz, 'quiz'], mock: [mock, 'quiz'], review: [review, 'quiz'], cards: [cards, 'oral'], ticket: [ticket, 'oral'] }; // the page and the part of the deck it needs
-let builtIn = [], leave = [];
+let builtIn = [], missing = false, leave = [];
 
 /**
  * What a view gets:
@@ -36,20 +35,18 @@ function route() {
   document.getElementById('where').textContent = deck ? deck.title : '';
   document.title = (deck ? deck.title + ' · ' : '') + 'Exam Rehearsal';
   if (id === '+') return make(page, { builtIn, own }, name); // a deck id cannot contain a plus
-  if (!deck) return home(page, { builtIn, own });
+  if (!deck) return home(page, { builtIn, own, missing });
   const [view, needs] = Object.hasOwn(VIEWS, name ?? '') ? VIEWS[name] : [];
   (view && deck[needs].length ? view : deckPage)(page, deck, option);
 }
 
 async function start() {
+  const failed = e => { console.error(e); missing = true; }; // the home page says so
   try {
     const get = async path => { const r = await fetch(path); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.text(); };
     const names = JSON.parse(await get('decks/index.json'));
-    builtIn = (await Promise.all(names.map(name => get(`decks/${name}.txt`)))).map(text => parseDeck(text).deck).filter(Boolean);
-  } catch (e) {
-    console.error(e);
-    app.append(h('p.note', 'The built-in decks could not be loaded.'));
-  }
+    builtIn = (await Promise.all(names.map(name => get(`decks/${name}.txt`).then(text => parseDeck(text).deck).catch(failed)))).filter(Boolean);
+  } catch (e) { failed(e); }
   window.addEventListener('hashchange', route);
   route();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // offline copy; the app works without it

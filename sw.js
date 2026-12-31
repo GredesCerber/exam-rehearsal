@@ -18,7 +18,7 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(CACHE);
     try {
       const response = await fetch(event.request);
-      if (response.ok) await cache.put(event.request, response.clone());
+      if (response.ok) await cache.put(event.request, response.clone()).catch(() => {}); // no space for the copy: the page still gets the fresh file
       return response;
     } catch (e) {
       const saved = await cache.match(event.request, { ignoreSearch: true });

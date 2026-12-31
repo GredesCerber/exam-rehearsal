@@ -21,7 +21,7 @@ export async function POST(request) {
 
   let meta = {};
   try { meta = JSON.parse(decodeURIComponent(request.headers.get('x-meta') ?? '')) ?? {}; } catch { /* only hints, fine without them */ }
-  const language = /^[a-zA-Z-]{2,20}$/.test(meta.language) ? meta.language : 'en-US';
+  const language = /^[a-zA-Z0-9-]{2,20}$/.test(meta.language) ? meta.language : 'en-US';
   const data = audio.toString('base64');
 
   // The dedicated speech model first: it neither shortens nor "improves" what was said.

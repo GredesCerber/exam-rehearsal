@@ -233,6 +233,17 @@ test('a deck from a file: markup stays text, built-in decks are safe, removal cl
   assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('mine'));
 }));
 
+test('a built-in deck that does not load is reported, the others stay', () => open('', async (page, context, problems) => {
+  await page.route('**/decks/web-basics.txt', route => route.fulfill({ status: 404 }));
+  await page.reload();
+  await page.getByText('Some built-in decks could not be loaded.').waitFor();
+  assert.equal(await page.locator('article.card').count(), 1);
+  await page.route('**/decks/index.json', route => route.fulfill({ status: 404 }));
+  await page.reload();
+  await page.getByText('The built-in decks could not be loaded.').waitFor();
+  problems.splice(0, problems.length, ...problems.filter(p => !p.includes('404'))); // the failed requests are reported in the console
+}, { serviceWorkers: 'block' })); // the offline copy would hide the missing file
+
 test('no page is wider than a phone', () => open('', async page => {
   for (const hash of ['#/', '#/+', '#/web-basics', '#/web-basics/quiz/1', '#/web-basics/review', '#/web-basics/mock', '#/web-basics/cards/all', '#/web-basics/ticket']) {
     await page.goto(site + hash);
