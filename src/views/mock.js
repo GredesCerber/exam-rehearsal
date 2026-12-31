@@ -1,12 +1,20 @@
 import { choose, h, plural } from '../lib/dom.js';
 import { range, shuffle } from '../lib/pick.js';
 import { keyOf, recordAnswer, recordBest } from '../lib/progress.js';
-import { loadExam, saveDraft, saveExam, saveProgress } from '../lib/storage.js';
+import { loadExam, onExamChange, saveDraft, saveExam, saveProgress } from '../lib/storage.js';
 import { answered, disputedTag, explanation } from './question.js';
 
 /** The whole exam on one page: no hints, answers can be changed, the result comes at the end. Survives a reload. */
 export function mock(page, deck) {
   const byId = new Map(deck.quiz.map(q => [q.id, q]));
+  // Another tab went on with this exam: open it again, so the next answer here is added to the ones given there and does not replace them.
+  const unfollow = onExamChange(deck, () => {
+    const y = window.scrollY;
+    document.querySelector('dialog')?.close(); // it asks about the older answers
+    page.go(location.hash);
+    window.scrollTo(0, y);
+  });
+  page.onLeave(unfollow);
   const unfinished = loadExam(deck);
   if (unfinished) return exam(unfinished);
 
@@ -42,6 +50,7 @@ export function mock(page, deck) {
   }
 
   function finish({ list, answers }) {
+    unfollow(); // the result stays on the page
     saveDraft('mock', deck.id, null);
     const rows = list.map(([id, order], i) => ({ q: byId.get(id), order, picked: answers[id], number: i + 1 }));
     const wrong = rows.filter(r => r.picked !== r.q.answer), right = rows.length - wrong.length, percent = Math.round(right / rows.length * 100);
