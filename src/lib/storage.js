@@ -8,8 +8,24 @@ const write = (key, value) => {
   try { value === null ? localStorage.removeItem('exam-rehearsal:' + key) : localStorage.setItem('exam-rehearsal:' + key, JSON.stringify(value)); return true; } catch { return false; }
 };
 
-export const state = Object.assign(emptyState(), read('progress'));
-export const saveProgress = () => write('progress', state);
+export const state = emptyState();
+let unsaved = []; // changes the browser refused to store: kept here and applied again to what is stored
+
+/** Reads the progress again: another open tab may have changed it. */
+export function refreshProgress() {
+  Object.assign(state, emptyState(), read('progress'));
+  for (const change of unsaved) change(state);
+}
+refreshProgress();
+
+/** Makes a change to the latest stored progress, not to this tab's older copy, so open tabs do not overwrite each other. */
+export function saveProgress(change) {
+  unsaved.push(change);
+  refreshProgress();
+  const saved = write('progress', state);
+  if (saved) unsaved = [];
+  return saved;
+}
 
 /** Own decks are checked again on every start: the storage could have been edited by hand. */
 export const loadOwnDecks = () => (read('decks') ?? []).map(raw => readDeck(raw).deck).filter(Boolean);

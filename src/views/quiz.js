@@ -26,8 +26,7 @@ export function quiz(page, deck, mode, questions = pick(deck, mode)) {
     const box = h('div', h('div.options', order.map((k, i) => h('button.option', { onclick: () => answer(k) }, h('kbd', String(i + 1)), h('span', q.options[k])))));
     const answer = k => {
       const right = k === q.answer;
-      recordAnswer(state, keyOf(deck, 'quiz', q.id), right);
-      saveProgress();
+      saveProgress(s => recordAnswer(s, keyOf(deck, 'quiz', q.id), right));
       results.push({ q, picked: k, right });
       const next = h('button.primary', { onclick: forward }, index + 1 < list.length ? 'Next' : 'See the result');
       box.replaceChildren(answered(q, k, order), h('p', { role: 'status', className: right ? 'verdict good' : 'verdict bad' }, right ? 'Correct' : 'Not this time'), explanation(q) ?? '', next);
@@ -43,7 +42,7 @@ export function quiz(page, deck, mode, questions = pick(deck, mode)) {
   function finish() {
     onKey = null;
     const right = results.filter(r => r.right).length, wrong = results.filter(r => !r.right), percent = Math.round(right / results.length * 100);
-    if (results.length === list.length && mode !== 'mistakes') { recordBest(state, `${deck.id}/${mode}`, percent); saveProgress(); }
+    if (results.length === list.length && mode !== 'mistakes') saveProgress(s => recordBest(s, `${deck.id}/${mode}`, percent));
     page.show(h('h1', `${right} of ${results.length} correct`), bar(right / results.length, 'Result'),
       h('div.row', wrong.length > 0 && h('button.primary', { onclick: () => { document.removeEventListener('keydown', keys); quiz(page, deck, 'mistakes', wrong.map(r => r.q)); } }, `Repeat the ${wrong.length} wrong`),
         h('button', { onclick: () => page.go(location.hash) }, 'Once more'), h('a.button', { href: home }, 'Back to the deck')),

@@ -15,6 +15,18 @@ test('the offline copy contains every file of the site', () => {
   assert.deepEqual(listed.toSorted(), ['./', 'index.html', 'styles.css', ...inside('src').filter(f => !f.startsWith('src/sdk')), ...inside('decks')].toSorted());
 });
 
+test('the page gets the fresh file even when there is no space for the offline copy', async () => {
+  const handlers = {}, fresh = new Response('fresh'), saved = new Response('saved');
+  const cache = { put: async () => { throw new Error('QuotaExceededError'); }, match: async () => saved };
+  let online = true, answer;
+  new Function('self', 'caches', 'fetch', 'location', read('sw.js'))({ addEventListener: (name, fn) => { handlers[name] = fn; } }, { open: async () => cache },
+    async () => { if (!online) throw new TypeError('offline'); return fresh; }, { origin: 'http://localhost' });
+  const ask = () => { handlers.fetch({ request: { method: 'GET', url: 'http://localhost/src/main.js' }, respondWith: r => { answer = r; } }); return answer; };
+  assert.equal(await ask(), fresh);
+  online = false;
+  assert.equal(await ask(), saved);
+});
+
 test('every built-in deck is listed and valid', () => {
   const names = JSON.parse(read('decks/index.json'));
   assert.deepEqual(names.toSorted(), readdirSync(root + 'decks').filter(f => f !== 'index.json').map(f => f.slice(0, -4)).toSorted());

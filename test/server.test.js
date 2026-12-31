@@ -101,6 +101,14 @@ test('speech: the speech model is asked first, in the language of the deck', asy
   assert.deepEqual(calls[0].body.generation_config.transcription_config.language_codes, ['de-DE']);
 });
 
+test('speech: a language code may contain digits, anything else becomes the default', async () => {
+  for (const [language, sent] of [['es-419', 'es-419'], ['cmn-Hans-CN', 'cmn-Hans-CN'], ['es 419', 'en-US'], ['', 'en-US']]) {
+    calls = []; replies = [[200, { status: 'completed', steps: [] }]];
+    await post('/api/transcribe', wav(), { 'X-Meta': encodeURIComponent(JSON.stringify({ language })) });
+    assert.deepEqual(calls[0].body.generation_config.transcription_config.language_codes, [sent]);
+  }
+});
+
 test('speech: the general model is the reserve, and invented text for silence is dropped', async () => {
   replies = [[500, {}], [200, text({ speech: false, text: 'Thank you for watching' })]];
   assert.deepEqual(await (await post('/api/transcribe', wav())).json(), { text: '' });

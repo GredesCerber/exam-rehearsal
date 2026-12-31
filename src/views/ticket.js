@@ -53,9 +53,9 @@ export function ticket(page, deck) {
       const result = comparison(deck, q, said, g => { grade = g; });
       page.show(h('article.card', h('h1.question', { lang: deck.language }, q.question), result), h('div.dock', h('button.primary', { onclick: () => {
         box.dispose();
-        setGrade(state, keyOf(deck, 'oral', q.id), grade);
-        saveProgress();
-        const all = [...results, { q, grade }];
+        const given = grade; // an AI reply that comes after this click changes grade, and a change may be applied again later
+        saveProgress(s => setGrade(s, keyOf(deck, 'oral', q.id), given));
+        const all = [...results, { q, grade: given }];
         last ? summary(all) : answer(questions, index + 1, limit, all);
       } }, last ? 'See the result' : 'Next question')));
     } }, 'I have finished');
