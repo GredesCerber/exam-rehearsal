@@ -103,6 +103,17 @@ test('keywords are found in real sentences', () => {
   assert.deepEqual(mentionedPoints([{ keywords: ['dns'] }], ''), [false]);
 });
 
+test('an apostrophe next to a word does not hide it', () => {
+  for (const sign of ["'", '’', '‘', '`', 'ʼ', '＇']) {
+    assert.ok(mentions(`It is ${sign}Bloom${sign} here`, 'bloom'), sign);
+    assert.ok(mentions(`Bloom${sign}s taxonomy`, 'bloom') && mentions(`Bloom${sign}s taxonomy`, "Bloom's"), sign);
+    assert.ok(mentions(`d${sign}Artagnan`, 'artagnan') && mentions(`d${sign}Artagnan`, 'd’Artagnan') && mentions(`\u0434${sign}\u0410\u0440\u0442`, '\u0430\u0440\u0442'), sign); // the last one is Cyrillic
+    assert.ok(mentions(`DNS${sign}s job`, 'dns') && mentions(`l${sign}ADN`, 'ADN'), sign);
+    assert.ok(!mentions(`l${sign}ipsum`, 'ip'), 'short keywords still need the whole word');
+  }
+  assert.ok(!mentions("it's", "'"));
+});
+
 test('the filter needs every word, in any order', () => {
   assert.ok(matchesQuery('What does DNS do?', 'do dns'));
   assert.ok(!matchesQuery('What does DNS do?', 'dns tls'));

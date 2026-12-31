@@ -34,7 +34,7 @@ language: en-US
 | `*` | Key point, then a bar and its keywords, separated by commas |
 | `=` | Sample answer |
 
-- **Keywords.** If the answer contains one of them, the point is ticked. A keyword matches from the start of a word: `retriev` finds "retrieval" and "retrieve". Keywords of up to 3 letters must match the whole word. Punctuation is ignored, so write `1 000`, not `1,000`: a comma starts the next keyword.
+- **Keywords.** If the answer contains one of them, the point is ticked. A keyword matches from the start of a word: `retriev` finds "retrieval" and "retrieve". Keywords of up to 3 letters must match the whole word. Punctuation is ignored, apostrophes too: `dns` finds "DNS's". So write `1 000`, not `1,000`: a comma starts the next keyword.
 - **A space after the mark** is required: `- wrong`, not `-wrong`.
 - **Long lines** may continue on the next line. If that line has to start with something that looks like a mark, put a backslash before it: `\- like this`.
 - **Question ids.** `{#atp}` is optional. Progress is stored under the id. Without one it is made from the question, so progress for a question starts again when you change its text. Decks saved in the app get ids by themselves.
