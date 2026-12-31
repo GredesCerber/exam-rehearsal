@@ -1,5 +1,5 @@
 import { h } from './lib/dom.js';
-import { loadOwnDecks } from './lib/storage.js';
+import { loadOwnDecks, refreshProgress } from './lib/storage.js';
 import { parseDeck } from './lib/text.js';
 import { cards } from './views/cards.js';
 import { deckPage } from './views/deck.js';
@@ -29,6 +29,7 @@ const page = {
 function route() {
   leave.forEach(fn => fn());
   leave = [];
+  refreshProgress();
   const own = loadOwnDecks();
   const [id, name, option] = location.hash.replace(/^#\/?/, '').split('/');
   const deck = [...builtIn, ...own].find(d => d.id === id);

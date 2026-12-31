@@ -53,8 +53,7 @@ export function ticket(page, deck) {
       const result = comparison(deck, q, said, g => { grade = g; });
       page.show(h('article.card', h('h1.question', { lang: deck.language }, q.question), result), h('div.dock', h('button.primary', { onclick: () => {
         box.dispose();
-        setGrade(state, keyOf(deck, 'oral', q.id), grade);
-        saveProgress();
+        saveProgress(s => setGrade(s, keyOf(deck, 'oral', q.id), grade));
         const all = [...results, { q, grade }];
         last ? summary(all) : answer(questions, index + 1, limit, all);
       } }, last ? 'See the result' : 'Next question')));

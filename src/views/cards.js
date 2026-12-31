@@ -24,8 +24,7 @@ export function cards(page, deck, mode) {
     page.show(h('p', `${queue.length} left`), bar(1 - queue.length / total, 'Cards done'), h('article.card', h('h1.question', { lang: deck.language }, q.question), box.el, check));
   }
   function rate(q, grade) {
-    setGrade(state, keyOf(deck, 'oral', q.id), grade);
-    saveProgress();
+    saveProgress(s => setGrade(s, keyOf(deck, 'oral', q.id), grade));
     queue = requeue(queue, grade);
     show();
   }

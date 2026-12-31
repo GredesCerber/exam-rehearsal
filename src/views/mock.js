@@ -1,7 +1,7 @@
 import { choose, h, plural } from '../lib/dom.js';
 import { range, shuffle } from '../lib/pick.js';
 import { keyOf, recordAnswer, recordBest } from '../lib/progress.js';
-import { loadDraft, saveDraft, saveProgress, state } from '../lib/storage.js';
+import { loadDraft, saveDraft, saveProgress } from '../lib/storage.js';
 import { answered, disputedTag, explanation } from './question.js';
 
 /** The whole exam on one page: no hints, answers can be changed, the result comes at the end. Survives a reload. */
@@ -46,11 +46,12 @@ export function mock(page, deck) {
   function finish({ list, answers }) {
     saveDraft('mock', deck.id, null);
     const rows = list.map(([id, order], i) => ({ q: byId.get(id), order, picked: answers[id], number: i + 1 }));
-    // A skipped question lowers the score but says nothing about what the student knows, so progress is not touched.
-    for (const r of rows) if (r.picked !== undefined) recordAnswer(state, keyOf(deck, 'quiz', r.q.id), r.picked === r.q.answer);
     const wrong = rows.filter(r => r.picked !== r.q.answer), right = rows.length - wrong.length, percent = Math.round(right / rows.length * 100);
-    if (rows.length === deck.quiz.length) recordBest(state, `${deck.id}/all`, percent);
-    saveProgress();
+    // A skipped question lowers the score but says nothing about what the student knows, so progress is not touched.
+    saveProgress(s => {
+      for (const r of rows) if (r.picked !== undefined) recordAnswer(s, keyOf(deck, 'quiz', r.q.id), r.picked === r.q.answer);
+      if (rows.length === deck.quiz.length) recordBest(s, `${deck.id}/all`, percent);
+    });
     page.show(h('h1', `${right} of ${rows.length} correct, ${percent}%`),
       h('p', wrong.length ? 'Below are the questions to work on. They are also waiting under "My mistakes", except the skipped ones.' : 'Every answer is correct.'),
       h('div.row', h('button.primary', { onclick: () => page.go(`#/${deck.id}/mock`) }, 'Another exam'), h('a.button', { href: `#/${deck.id}` }, 'Back to the deck')),

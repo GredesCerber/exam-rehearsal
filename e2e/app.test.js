@@ -61,6 +61,23 @@ test('quiz: a mistake is shown, counted and offered again', () => open('#/web-ba
   await page.getByText('best 90%').waitFor();
 }));
 
+test('two open tabs add to the same progress', () => open('#/web-basics/quiz/all', async (first, context) => {
+  // The browser passes stored data between tabs with a small delay, so this waits.
+  const answersSeenBy = (page, total) => page.waitForFunction(n => Object.values(JSON.parse(localStorage.getItem('exam-rehearsal:progress'))?.answers ?? {}).reduce((sum, a) => sum + a.right + a.wrong, 0) === n, total, { polling: 50 });
+  const second = await context.newPage();
+  await second.goto(site + '#/web-basics/quiz/all'); // both tabs are open before the first answer
+  await second.locator('.option').first().waitFor();
+  for (let i = 1; i <= 3; i++) {
+    await first.locator('.option').first().click();
+    await button(first, 'Next').click();
+    await first.getByText(`Question ${i + 1} of 14`).waitFor();
+  }
+  await answersSeenBy(second, 3);
+  await second.locator('.option').first().click();
+  await answersSeenBy(second, 4);
+  await answersSeenBy(first, 4);
+}));
+
 test('mock exam: survives a reload, warns about skipped questions, shows the result', () => open('#/web-basics/mock', async page => {
   await button(page, 'All 14 questions').click();
   const cards = page.locator('fieldset');

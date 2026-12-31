@@ -16,8 +16,7 @@ export function home(page, { builtIn, own }) {
   async function remove(deck) {
     if (await choose(`Remove "${deck.title}"?`, 'The deck and your progress in it will be deleted from this browser.', [['Keep it', null], ['Remove', 'yes']]) !== 'yes') return;
     saveOwnDecks(loadOwnDecks().filter(d => d.id !== deck.id)); // read again: another tab may have added a deck
-    forgetDeck(state, deck.id);
-    saveProgress();
+    saveProgress(s => forgetDeck(s, deck.id));
     saveDraft('mock', deck.id, null);
     saveDraft('make', deck.id, null);
     page.go('#/');
