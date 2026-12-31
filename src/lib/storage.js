@@ -35,3 +35,21 @@ const drafts = new Map();
 /** Unfinished work: kind is 'mock' (an exam) or 'make' (a deck being written). Also kept in memory, in case the browser stores nothing. */
 export const loadDraft = (kind, id) => drafts.get(`${kind}:${id}`) ?? read(`${kind}:${id}`);
 export const saveDraft = (kind, id, draft) => { draft ? drafts.set(`${kind}:${id}`, draft) : drafts.delete(`${kind}:${id}`); write(`${kind}:${id}`, draft); };
+
+/**
+ * The unfinished mock exam of a deck, { list: [[question id, order of the options]], answers: { question id: option } }, or null.
+ * An own deck may have been edited meanwhile: only the questions and answers that still fit are kept.
+ */
+export function loadExam(deck) {
+  const draft = loadDraft('mock', deck.id), byId = new Map(deck.quiz.map(q => [q.id, q]));
+  const list = draft?.list.filter(([id, order]) => byId.get(id)?.options.length === order.length) ?? [];
+  if (!list.length) return null;
+  // An answer is stored as the text of the option, so it survives a new order of the options. Earlier versions stored the position.
+  const position = (id, answer) => (typeof answer === 'number' ? answer : byId.get(id).options.indexOf(answer));
+  const answers = list.filter(([id]) => Object.hasOwn(draft.answers, id)).map(([id]) => [id, position(id, draft.answers[id])]);
+  return { list, answers: Object.fromEntries(answers.filter(([, k]) => k >= 0)) };
+}
+export function saveExam(deck, { list, answers }) {
+  const texts = deck.quiz.filter(q => Object.hasOwn(answers, q.id)).map(q => [q.id, q.options[answers[q.id]]]);
+  saveDraft('mock', deck.id, { list, answers: Object.fromEntries(texts) });
+}

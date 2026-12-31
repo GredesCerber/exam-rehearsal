@@ -1,7 +1,7 @@
 import { bar, h, plural } from '../lib/dom.js';
 import { chunks } from '../lib/pick.js';
 import { isKnown, isLearned, isMistake, keyOf } from '../lib/progress.js';
-import { loadDraft, state } from '../lib/storage.js';
+import { loadExam, state } from '../lib/storage.js';
 
 export const SET = 10;
 
@@ -13,7 +13,7 @@ export function deckPage(page, deck) {
 
   const mistakes = deck.quiz.filter(q => isMistake(state, key(q))).length;
   const known = deck.oral.filter(q => isKnown(state, keyOf(deck, 'oral', q.id))).length;
-  const draft = loadDraft('mock', deck.id);
+  const draft = loadExam(deck);
 
   page.show(h('h1', deck.title), deck.about && h('p', deck.about),
     deck.quiz.length > 0 && h('section', h('h2', 'Quiz'),
