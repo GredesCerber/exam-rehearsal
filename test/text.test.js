@@ -86,6 +86,11 @@ test('an AI reply is read with the talk around the code block', () => {
   assert.match(readAny('{"id": ').errors[0], /not valid JSON/);
 });
 
+test('a mark at the start of the file is not a part of the deck', () => {
+  const { deck } = parseDeck(EXAMPLE);
+  for (const text of [EXAMPLE, '```\n' + EXAMPLE + '```\n', JSON.stringify(deck)]) assert.deepEqual(readAny('\uFEFF' + text), { deck, errors: [] });
+});
+
 test('the example inside the AI instruction is a valid deck', () => assert.deepEqual(readAny(PROMPT).errors, []));
 
 test('the examples in the documentation are valid and equal', () => {
@@ -107,6 +112,15 @@ test('command line: new, check, convert there and back, and never overwrite', ()
   assert.deepEqual(parseDeck(readFileSync(join(folder, 'b.txt'), 'utf8')).deck, parseDeck(EXAMPLE).deck);
   for (const args of [['new', 'a.txt'], ['convert', 'a.txt', 'b.txt']]) { const r = run(...args); assert.equal(r.status, 1); assert.match(r.stderr, /already exists/); }
   assert.equal(readFileSync(join(folder, 'a.txt'), 'utf8'), EXAMPLE);
+});
+
+test('command line: files that start with a byte order mark', () => {
+  const { deck } = parseDeck(EXAMPLE);
+  writeFileSync(join(folder, 'mark.txt'), '\uFEFF' + EXAMPLE);
+  writeFileSync(join(folder, 'mark.json'), '\uFEFF' + JSON.stringify(deck));
+  assert.equal(run('check', 'mark.txt', 'mark.json').status, 0);
+  assert.equal(run('convert', 'mark.json', 'mark-back.txt').status, 0);
+  assert.equal(readFileSync(join(folder, 'mark-back.txt'), 'utf8'), formatDeck(deck));
 });
 
 test('command line: a broken deck fails the check, so an agent notices', () => {
