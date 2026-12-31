@@ -1,16 +1,14 @@
 import { choose, h, plural } from '../lib/dom.js';
 import { range, shuffle } from '../lib/pick.js';
 import { keyOf, recordAnswer, recordBest } from '../lib/progress.js';
-import { loadDraft, saveDraft, saveProgress } from '../lib/storage.js';
+import { loadExam, saveDraft, saveExam, saveProgress } from '../lib/storage.js';
 import { answered, disputedTag, explanation } from './question.js';
 
 /** The whole exam on one page: no hints, answers can be changed, the result comes at the end. Survives a reload. */
 export function mock(page, deck) {
   const byId = new Map(deck.quiz.map(q => [q.id, q]));
-  const draft = loadDraft('mock', deck.id);
-  // An own deck may have been replaced meanwhile: keep only the questions that still fit.
-  const valid = draft?.list.filter(([id, order]) => byId.get(id)?.options.length === order.length) ?? [];
-  if (valid.length) return exam({ list: valid, answers: draft.answers });
+  const unfinished = loadExam(deck);
+  if (unfinished) return exam(unfinished);
 
   const sizes = [10, 20, 40].filter(n => n < deck.quiz.length).concat(deck.quiz.length);
   page.show(h('h1', 'Mock exam'), h('p', 'All questions are on one page. There are no hints, you can change an answer, and the result comes at the end. You can close the tab and continue later.'),
@@ -18,7 +16,7 @@ export function mock(page, deck) {
 
   function begin(n) {
     const fresh = { list: shuffle(deck.quiz).slice(0, n).map(q => [q.id, shuffle(range(q.options.length))]), answers: {} };
-    saveDraft('mock', deck.id, fresh);
+    saveExam(deck, fresh);
     exam(fresh);
   }
 
@@ -29,7 +27,7 @@ export function mock(page, deck) {
     const questions = list.map(([id, order], i) => {
       const q = byId.get(id);
       return h('fieldset.card', h('legend', `Question ${i + 1}`), h('p.question', q.question),
-        order.map(k => h('label.choice', h('input', { type: 'radio', name: id, checked: answers[id] === k, onchange: () => { answers[id] = k; saveDraft('mock', deck.id, { list, answers }); update(); } }), h('span', q.options[k]))));
+        order.map(k => h('label.choice', h('input', { type: 'radio', name: id, checked: answers[id] === k, onchange: () => { answers[id] = k; saveExam(deck, { list, answers }); update(); } }), h('span', q.options[k]))));
     });
     async function end() {
       const missing = total - count();

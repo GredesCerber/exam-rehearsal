@@ -92,6 +92,22 @@ test('mock exam: survives a reload, warns about skipped questions, shows the res
   assert.equal(await page.locator('article.card').count(), 1);
 }));
 
+test('mock exam: an answer stays with its option when the deck is edited', () => open('#/+', async page => {
+  const editor = page.getByLabel('Deck text');
+  await editor.fill('# Rivers\n? Longest river in Europe?\n- Danube\n+ Volga\n- Rhine');
+  await button(page, 'Save the deck').click();
+  await page.getByRole('link', { name: /Mock exam/ }).click();
+  await button(page, 'All 1 question').click();
+  await page.getByLabel('Volga').check();
+  await page.goto(site + '#/+/rivers');
+  await page.waitForFunction(() => document.querySelector('.code')?.value.includes('- Danube\n+ Volga'));
+  await editor.fill((await editor.inputValue()).replace('- Danube\n+ Volga', '+ Volga\n- Danube'));
+  await button(page, 'Save the deck').click();
+  await page.getByRole('link', { name: /Continue the mock exam/ }).click();
+  await page.getByText('Answered 1 of 1').waitFor();
+  assert.ok(await page.getByLabel('Volga').isChecked());
+}));
+
 test('review: the filter and covered answers', () => open('#/web-basics/review', async page => {
   await page.getByRole('searchbox').fill('tcp layers');
   await page.getByText('1 question', { exact: true }).waitFor();
