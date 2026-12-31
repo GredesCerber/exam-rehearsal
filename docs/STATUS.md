@@ -7,7 +7,7 @@ A finished portfolio project: a toolkit for exam preparation that anyone can run
 
 ## Done
 - 2026-12-28: first version, rewritten from three private sites. Text format, SDK, command line tool, deck editor and a skill for AI agents.
-- 2026-12-31, in a draft PR: open tabs no longer overwrite each other's progress (#1). From #2: language codes with digits, the note about built-in decks that did not load, and fresh files when the browser has no space for the offline copy. `npm test` and `npm run validate` were run; the two new browser tests were left to CI.
+- 2026-12-31, in a draft PR: open tabs no longer overwrite each other's progress (#1). From #2: language codes with digits, the note about built-in decks that did not load, and fresh files when the browser has no space for the offline copy. A ticket keeps the grade of the click when the AI answers later. `npm test` and `npm run validate` were run here; all browser tests passed in CI, before the change to the ticket.
 
 ## Decisions
 - Plain JavaScript without a build step: the original code was plain JavaScript, and the app starts without installing anything.
