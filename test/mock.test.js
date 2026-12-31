@@ -1,4 +1,4 @@
-// An unfinished mock exam whose deck was edited meanwhile, with a pretend page.
+// An unfinished mock exam whose deck was edited meanwhile or that is open in two tabs, with a pretend page.
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
@@ -9,9 +9,11 @@ class Node {
 }
 const define = (name, value) => Object.defineProperty(globalThis, name, { configurable: true, value });
 define('Node', Node);
-define('document', { createElement: tag => new Node(tag) });
-let stored;
-define('localStorage', { getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value), removeItem: key => stored.delete(key) });
+let stored, listeners = new Set(), dialog = null, full = false;
+define('document', { createElement: tag => new Node(tag), querySelector: () => dialog });
+define('window', { scrollY: 0, scrollTo() {}, addEventListener: (name, fn) => listeners.add(fn), removeEventListener: (name, fn) => listeners.delete(fn) });
+define('location', { hash: '#/d/mock' });
+define('localStorage', { getItem: key => stored.get(key) ?? null, setItem: (key, value) => { if (full) throw new Error('QuotaExceededError'); stored.set(key, value); }, removeItem: key => stored.delete(key) });
 
 const { deckPage } = await import('../src/views/deck.js');
 const { mock } = await import('../src/views/mock.js');
@@ -33,7 +35,7 @@ const choices = () => all(shown, el => el.tag === 'label').map(({ children: [inp
 const chosen = () => choices().filter(c => c.input.checked).map(c => c.text);
 const pick = text => choices().find(c => c.text === text).input.onchange();
 const begin = deck => { mock(page, deck); all(shown, el => el.tag === 'button').at(-1).onclick(); };
-beforeEach(() => { stored = new Map(); saveDraft('mock', 'd', null); });
+beforeEach(() => { stored = new Map(); listeners.clear(); dialog = null; full = false; saveDraft('mock', 'd', null); });
 
 test('a saved answer stays with its option when the options are reordered', () => {
   begin(before);
@@ -83,4 +85,62 @@ test('an unfinished exam saved by an earlier version opens with its answers and 
   pick('Baikal');
   mock(page, deckWith('Volga', 'Danube', 'Rhine'));
   assert.deepEqual(chosen().toSorted(), ['Baikal', 'Volga']);
+});
+
+/** Opens the exam like the router does: the same address again leaves the page first. */
+function openTab(deck) {
+  let leave = [];
+  const tab = { ...page, onLeave: fn => leave.push(fn), go: () => { leave.forEach(fn => fn()); leave = []; mock(tab, deck); } };
+  tab.go();
+}
+/** What the browser does in this tab when another one stores something. */
+function otherTab(change) {
+  const draft = change(JSON.parse(stored.get(KEY) ?? 'null'));
+  draft ? stored.set(KEY, JSON.stringify(draft)) : stored.delete(KEY);
+  for (const fn of [...listeners]) fn({ key: KEY });
+}
+const answers = () => JSON.parse(stored.get(KEY)).answers;
+
+test('two tabs: an answer is added to the answers of the other tab', () => {
+  openTab(before);
+  all(shown, el => el.tag === 'button').at(-1).onclick();
+  otherTab(draft => ({ ...draft, answers: { river: 'Volga' } }));
+  assert.deepEqual(chosen(), ['Volga']);
+  assert.ok(texts().includes('Answered 1 of 2'));
+  pick('Baikal');
+  assert.deepEqual(answers(), { river: 'Volga', lake: 'Baikal' });
+  assert.equal(listeners.size, 1);
+});
+
+test('two tabs: an exam that the other tab ended or began again is not brought back', () => {
+  openTab(before);
+  all(shown, el => el.tag === 'button').at(-1).onclick();
+  pick('Rhine');
+  let closed = 0;
+  dialog = { close: () => { closed++; } };
+  otherTab(() => null);
+  assert.equal(closed, 1, 'a question about the older exam is closed');
+  assert.ok(texts().includes('All 2 questions'));
+  otherTab(() => ({ list: [['lake', [1, 0]]], answers: { lake: 'Ladoga' } }));
+  assert.deepEqual(chosen(), ['Ladoga']);
+  assert.deepEqual(choices().map(c => c.text), ['Ladoga', 'Baikal']);
+});
+
+test('two tabs: an exam continued in the other tab is up to date when this one comes back to it', () => {
+  begin(before);
+  pick('Rhine');
+  listeners.clear(); // this tab shows another page now
+  otherTab(draft => ({ ...draft, answers: { river: 'Volga', lake: 'Baikal' } }));
+  deckPage(page, before);
+  assert.ok(texts().includes('answered 2 of 2'));
+  mock(page, before);
+  assert.deepEqual(chosen().toSorted(), ['Baikal', 'Volga']);
+});
+
+test('a full storage: the exam goes on in this tab', () => {
+  full = true;
+  begin(before);
+  pick('Volga');
+  mock(page, before);
+  assert.deepEqual(chosen(), ['Volga']);
 });

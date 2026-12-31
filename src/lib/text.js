@@ -121,6 +121,7 @@ export function formatDeck(deck) {
 
 /** Reads a deck from a file or from an AI reply: JSON or the text format, with or without a ``` block and talk around it. */
 export function readAny(source) {
+  source = source.replace(/^\uFEFF/, ''); // the mark some editors put at the start of a file; browsers drop it, Node.js does not
   if (source.length > LIMITS.source) return parseDeck(source);
   const lines = source.split('\n'), from = lines.findIndex(l => l.startsWith('```'));
   const to = lines.findIndex((l, i) => i > from && l.trim() === '```');

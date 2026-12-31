@@ -92,6 +92,27 @@ test('mock exam: survives a reload, warns about skipped questions, shows the res
   assert.equal(await page.locator('article.card').count(), 1);
 }));
 
+test('mock exam: two open tabs go on with the same exam', () => open('#/web-basics/mock', async (first, context) => {
+  const second = await context.newPage();
+  await second.goto(site + '#/web-basics/mock');
+  await button(second, 'All 14 questions').waitFor();
+  await button(first, 'All 14 questions').click();
+  await second.getByText('Answered 0 of 14').waitFor();
+  for (let i = 0; i < 3; i++) await second.locator('fieldset').nth(i).locator('input').first().check();
+  await first.getByText('Answered 3 of 14').waitFor();
+  await first.locator('fieldset').nth(3).locator('input').first().check();
+  await second.getByText('Answered 4 of 14').waitFor();
+  await button(first, 'Finish').click();
+  await first.getByRole('heading', { name: '10 questions left' }).waitFor();
+  await second.locator('fieldset').nth(4).locator('input').first().check();
+  await first.getByText('Answered 5 of 14').waitFor();
+  assert.equal(await first.getByRole('dialog').count(), 0);
+  await button(first, 'Finish').click();
+  await button(first, 'Finish anyway').click();
+  await first.getByRole('heading', { name: /of 14 correct/ }).waitFor();
+  await button(second, 'All 14 questions').waitFor(); // nothing is left to continue
+}));
+
 test('mock exam: an answer stays with its option when the deck is edited', () => open('#/+', async page => {
   const editor = page.getByLabel('Deck text');
   await editor.fill('# Rivers\n? Longest river in Europe?\n- Danube\n+ Volga\n- Rhine');

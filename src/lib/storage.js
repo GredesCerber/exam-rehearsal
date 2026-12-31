@@ -34,7 +34,11 @@ export const saveOwnDecks = decks => write('decks', decks);
 const drafts = new Map();
 /** Unfinished work: kind is 'mock' (an exam) or 'make' (a deck being written). Also kept in memory, in case the browser stores nothing. */
 export const loadDraft = (kind, id) => drafts.get(`${kind}:${id}`) ?? read(`${kind}:${id}`);
-export const saveDraft = (kind, id, draft) => { draft ? drafts.set(`${kind}:${id}`, draft) : drafts.delete(`${kind}:${id}`); write(`${kind}:${id}`, draft); };
+export function saveDraft(kind, id, draft) {
+  const key = `${kind}:${id}`, stored = write(key, draft);
+  // An exam that is stored is read from there next time: another tab may have gone on with it.
+  if (draft && !(stored && kind === 'mock')) drafts.set(key, draft); else drafts.delete(key);
+}
 
 /**
  * The unfinished mock exam of a deck, { list: [[question id, order of the options]], answers: { question id: option } }, or null.
@@ -52,4 +56,11 @@ export function loadExam(deck) {
 export function saveExam(deck, { list, answers }) {
   const texts = deck.quiz.filter(q => Object.hasOwn(answers, q.id)).map(q => [q.id, q.options[answers[q.id]]]);
   saveDraft('mock', deck.id, { list, answers: Object.fromEntries(texts) });
+}
+
+/** Runs fn when another tab began, continued or ended the mock exam of this deck. Returns a function that stops it. */
+export function onExamChange(deck, fn) {
+  const listener = e => { if (e.key === `exam-rehearsal:mock:${deck.id}`) fn(); };
+  window.addEventListener('storage', listener);
+  return () => window.removeEventListener('storage', listener);
 }

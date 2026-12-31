@@ -1,6 +1,8 @@
 // Finds which key points of a sample answer were mentioned in what the student said or typed.
 
-const normalize = s => s.toLowerCase().normalize('NFKC').replace(/[’`‘]/g, "'").replace(/[^\p{L}\p{N}']+/gu, ' ').trim();
+// Only letters and digits count. An apostrophe separates words like any other sign, so "Bloom's", "'Bloom'" and "l’ADN" are found by "bloom" and "adn".
+// The two apostrophes that Unicode counts as letters (Ukrainian and Uzbek use them) are named here.
+const normalize = s => s.toLowerCase().normalize('NFKC').replace(/(?:[^\p{L}\p{N}]|[\u02BB\u02BC])+/gu, ' ').trim();
 // Chinese, Japanese and Thai are written without spaces, so there a keyword may sit anywhere in the text.
 const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
 
